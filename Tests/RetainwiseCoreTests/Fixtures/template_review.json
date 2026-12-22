@@ -1,0 +1,69 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "score",
+                "type": "nps",
+                "text": "How likely are you to recommend Tidewell to a friend or colleague?",
+                "required": true,
+                "labels": {
+                    "low": "Not likely",
+                    "high": "Very likely"
+                },
+                "logic": [
+                    {
+                        "op": "gte",
+                        "value": 9,
+                        "goto": "review"
+                    }
+                ]
+            },
+            {
+                "id": "better",
+                "type": "text",
+                "text": "What would make it a 10?",
+                "required": false,
+                "placeholder": "Tell us in a sentence or two",
+                "logic": [
+                    {
+                        "op": "answered",
+                        "goto": "end"
+                    },
+                    {
+                        "op": "skipped",
+                        "goto": "end"
+                    }
+                ]
+            },
+            {
+                "id": "review",
+                "type": "button",
+                "text": "Glad you like it, {{first_name | friend}}!",
+                "required": false,
+                "body": "Would you tell others in a short review? It helps a small team a lot.",
+                "label": "Leave a review",
+                "url": "https://apps.apple.com/",
+                "promoters_only": true
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thank you!",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "bottom-right",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 5000
+    }
+}

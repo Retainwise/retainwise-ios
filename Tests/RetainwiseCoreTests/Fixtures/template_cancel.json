@@ -1,0 +1,98 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000006",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "reason",
+                "type": "single",
+                "text": "What is the main reason you are cancelling?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "price",
+                        "label": "It costs too much"
+                    },
+                    {
+                        "id": "missing",
+                        "label": "It is missing something we need"
+                    },
+                    {
+                        "id": "switched",
+                        "label": "We moved to another tool"
+                    },
+                    {
+                        "id": "need",
+                        "label": "We don’t need it any more"
+                    },
+                    {
+                        "id": "other",
+                        "label": "Something else"
+                    }
+                ]
+            },
+            {
+                "id": "keep",
+                "type": "text",
+                "text": "Is there anything we could have done to keep you?",
+                "required": false,
+                "voice": true
+            },
+            {
+                "id": "offer",
+                "type": "single",
+                "text": "Would any of these help you stay?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "month",
+                        "label": "A month free"
+                    },
+                    {
+                        "id": "smaller",
+                        "label": "A smaller plan"
+                    },
+                    {
+                        "id": "call",
+                        "label": "A call with our team"
+                    },
+                    {
+                        "id": "no",
+                        "label": "No, thanks"
+                    }
+                ],
+                "show_if": {
+                    "match": "any",
+                    "rules": [
+                        {
+                            "q": "reason",
+                            "op": "in",
+                            "value": [
+                                "price",
+                                "missing"
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thank you. We’re sorry to see you go.",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "modal",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 0,
+        "org": "Tidewell"
+    }
+}

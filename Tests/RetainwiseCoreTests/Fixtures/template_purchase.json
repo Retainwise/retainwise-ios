@@ -1,0 +1,46 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "ease",
+                "type": "rating",
+                "text": "How easy was it to buy from us?",
+                "required": true,
+                "scale": 5,
+                "labels": {
+                    "low": "Very hard",
+                    "high": "Very easy"
+                }
+            },
+            {
+                "id": "stopper",
+                "type": "text",
+                "text": "What almost stopped you from buying today?",
+                "required": false,
+                "placeholder": "Shipping cost, a missing payment option, anything",
+                "voice": true
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thanks for your order and your answer.",
+                "required": false,
+                "body": "We read every reply."
+            }
+        ],
+        "appearance": {
+            "position": "modal",
+            "color": "#2846EB",
+            "radius": 12,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 1200,
+        "org": "Tidewell"
+    }
+}

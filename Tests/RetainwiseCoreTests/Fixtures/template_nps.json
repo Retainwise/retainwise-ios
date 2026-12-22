@@ -1,0 +1,44 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "score",
+                "type": "nps",
+                "text": "How likely are you to recommend Tidewell to a friend or colleague?",
+                "required": true,
+                "labels": {
+                    "low": "Not likely",
+                    "high": "Very likely"
+                }
+            },
+            {
+                "id": "reason",
+                "type": "text",
+                "text": "What is the main reason for your score?",
+                "required": false,
+                "placeholder": "Tell us in a sentence or two",
+                "voice": true
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thank you. Our team reads every answer.",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "bottom-right",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 5000,
+        "org": "Tidewell"
+    }
+}

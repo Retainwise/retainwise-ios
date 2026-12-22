@@ -1,0 +1,58 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "expected",
+                "type": "yesno",
+                "text": "Did it do what you expected?",
+                "required": true
+            },
+            {
+                "id": "missing",
+                "type": "text",
+                "text": "What is missing?",
+                "required": false,
+                "placeholder": "Tell us in a sentence or two",
+                "show_if": {
+                    "match": "all",
+                    "rules": [
+                        {
+                            "q": "expected",
+                            "op": "eq",
+                            "value": "no"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "useful",
+                "type": "stars",
+                "text": "How useful is it for your work?",
+                "required": true,
+                "labels": {
+                    "low": "Not useful",
+                    "high": "Very useful"
+                }
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thanks. It goes straight to the team that built it.",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "bottom-right",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 5000
+    }
+}

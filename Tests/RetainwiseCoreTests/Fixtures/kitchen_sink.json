@@ -1,0 +1,195 @@
+{
+    "survey": {
+        "id": "11111111-2222-4333-8444-555555555555",
+        "version": 3,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "score",
+                "type": "nps",
+                "text": "Hi {{first_name | there}}, how likely are you to recommend us?",
+                "required": true,
+                "labels": {
+                    "low": "Not likely",
+                    "high": "Very likely"
+                },
+                "logic": [
+                    {
+                        "op": "lte",
+                        "value": 6,
+                        "goto": "why_low"
+                    }
+                ]
+            },
+            {
+                "id": "love",
+                "type": "multi",
+                "text": "What do you love?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "speed",
+                        "label": "Speed"
+                    },
+                    {
+                        "id": "price",
+                        "label": "Price"
+                    },
+                    {
+                        "id": "support",
+                        "label": "Support"
+                    }
+                ]
+            },
+            {
+                "id": "review",
+                "type": "button",
+                "text": "Would you leave us a review?",
+                "required": false,
+                "label": "Write a review",
+                "url": "https://example.com/review",
+                "promoters_only": true
+            },
+            {
+                "id": "why_low",
+                "type": "text",
+                "text": "What should we fix first?",
+                "required": false,
+                "placeholder": "A sentence or two",
+                "show_if": {
+                    "match": "all",
+                    "rules": [
+                        {
+                            "q": "score",
+                            "op": "lte",
+                            "value": 6
+                        }
+                    ]
+                },
+                "voice": true
+            },
+            {
+                "id": "ease",
+                "type": "rating",
+                "text": "How easy was it?",
+                "required": true,
+                "scale": 7,
+                "labels": {
+                    "low": "Hard",
+                    "high": "Easy"
+                }
+            },
+            {
+                "id": "stars",
+                "type": "stars",
+                "text": "Rate the new editor",
+                "required": true,
+                "body": "Five stars means you would miss it."
+            },
+            {
+                "id": "effort",
+                "type": "ces",
+                "text": "It was easy to get done.",
+                "required": true,
+                "labels": {
+                    "low": "Strongly disagree",
+                    "high": "Strongly agree"
+                }
+            },
+            {
+                "id": "plan",
+                "type": "single",
+                "text": "Which plan are you on?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "free",
+                        "label": "Free"
+                    },
+                    {
+                        "id": "pro",
+                        "label": "Pro"
+                    }
+                ],
+                "hide_if": {
+                    "match": "any",
+                    "rules": [
+                        {
+                            "q": "love",
+                            "op": "in",
+                            "value": [
+                                "price"
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "again",
+                "type": "yesno",
+                "text": "Would you buy again?",
+                "required": true,
+                "labels": {
+                    "yes": "Sure",
+                    "no": "Nope"
+                },
+                "logic": [
+                    {
+                        "op": "eq",
+                        "value": "no",
+                        "goto": "end"
+                    }
+                ]
+            },
+            {
+                "id": "reach",
+                "type": "contact",
+                "text": "Can we follow up?",
+                "required": false,
+                "privacy": "We only use this to reply.",
+                "fields": [
+                    "name",
+                    "email",
+                    "phone"
+                ]
+            },
+            {
+                "id": "note",
+                "type": "message",
+                "text": "One last thing",
+                "required": false,
+                "body": "We read every answer.",
+                "label": "Got it",
+                "image": "0f8fad5b-d9cb-469f-a165-70867728950e"
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thank you, {{first_name | friend}}!",
+                "required": false,
+                "body": "Our team reads every answer."
+            },
+            {
+                "id": "away",
+                "type": "redirect",
+                "text": "Opening the help centre…",
+                "required": false,
+                "url": "https://example.com/help"
+            }
+        ],
+        "appearance": {
+            "position": "modal",
+            "color": "#F5C518",
+            "radius": 16,
+            "theme": "dark",
+            "powered_by": true,
+            "font": "rounded",
+            "logo": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+            "css": ".w{border-width:2px}",
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 1500,
+        "org": "Tidewell"
+    }
+}

@@ -1,0 +1,65 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000005",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "setup",
+                "type": "stars",
+                "text": "Hi {{first_name | there}}, how did getting set up go?",
+                "required": true,
+                "labels": {
+                    "low": "Badly",
+                    "high": "Really well"
+                }
+            },
+            {
+                "id": "nearly",
+                "type": "single",
+                "text": "What nearly stopped you?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "invite",
+                        "label": "Inviting my team"
+                    },
+                    {
+                        "id": "data",
+                        "label": "Bringing in our data"
+                    },
+                    {
+                        "id": "time",
+                        "label": "Finding the time"
+                    },
+                    {
+                        "id": "nothing",
+                        "label": "Nothing, it was easy"
+                    }
+                ]
+            },
+            {
+                "id": "next",
+                "type": "text",
+                "text": "What do you want to get done next with Tidewell?",
+                "required": false
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thanks. Enjoy Tidewell.",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "bottom-right",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 3000
+    }
+}

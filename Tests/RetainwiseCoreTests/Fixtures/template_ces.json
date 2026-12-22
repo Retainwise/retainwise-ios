@@ -1,0 +1,52 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000003",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "effort",
+                "type": "ces",
+                "text": "Tidewell made it easy to get done what I came to do.",
+                "required": true,
+                "labels": {
+                    "low": "Strongly disagree",
+                    "high": "Strongly agree"
+                }
+            },
+            {
+                "id": "blocker",
+                "type": "text",
+                "text": "What got in the way?",
+                "required": false,
+                "placeholder": "Tell us in a sentence or two",
+                "show_if": {
+                    "match": "all",
+                    "rules": [
+                        {
+                            "q": "effort",
+                            "op": "lte",
+                            "value": 4
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thank you. We read every answer.",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "bottom-right",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 3000
+    }
+}

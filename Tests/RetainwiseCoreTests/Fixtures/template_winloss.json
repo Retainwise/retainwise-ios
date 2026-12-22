@@ -1,0 +1,129 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000008",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "chose",
+                "type": "yesno",
+                "text": "Did you choose Tidewell?",
+                "required": true,
+                "labels": {
+                    "yes": "Yes, we did",
+                    "no": "Not this time"
+                }
+            },
+            {
+                "id": "won",
+                "type": "single",
+                "text": "What made you choose us?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "ease",
+                        "label": "Easy to set up"
+                    },
+                    {
+                        "id": "price",
+                        "label": "The price"
+                    },
+                    {
+                        "id": "feature",
+                        "label": "A feature we needed"
+                    },
+                    {
+                        "id": "support",
+                        "label": "The support"
+                    },
+                    {
+                        "id": "other",
+                        "label": "Something else"
+                    }
+                ],
+                "show_if": {
+                    "match": "all",
+                    "rules": [
+                        {
+                            "q": "chose",
+                            "op": "eq",
+                            "value": "yes"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "lost",
+                "type": "single",
+                "text": "What made you choose something else?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "price",
+                        "label": "The price"
+                    },
+                    {
+                        "id": "feature",
+                        "label": "A missing feature"
+                    },
+                    {
+                        "id": "time",
+                        "label": "No time to set it up"
+                    },
+                    {
+                        "id": "other_tool",
+                        "label": "We already had a tool"
+                    },
+                    {
+                        "id": "other",
+                        "label": "Something else"
+                    }
+                ],
+                "show_if": {
+                    "match": "all",
+                    "rules": [
+                        {
+                            "q": "chose",
+                            "op": "eq",
+                            "value": "no"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "more",
+                "type": "text",
+                "text": "Anything else we should know?",
+                "required": false
+            },
+            {
+                "id": "contact",
+                "type": "contact",
+                "text": "May we follow up with you?",
+                "required": false,
+                "body": "Leave your details and someone from Tidewell will be in touch. Skip it if you’d rather not.",
+                "privacy": "We only use this to follow up on your answer.",
+                "fields": [
+                    "name",
+                    "email"
+                ]
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thank you for your time.",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "bottom-right",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 0
+    }
+}

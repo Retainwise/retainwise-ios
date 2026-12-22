@@ -1,0 +1,65 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000004",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "disappointed",
+                "type": "single",
+                "text": "How would you feel if you could no longer use Tidewell?",
+                "required": true,
+                "options": [
+                    {
+                        "id": "very",
+                        "label": "Very disappointed"
+                    },
+                    {
+                        "id": "somewhat",
+                        "label": "Somewhat disappointed"
+                    },
+                    {
+                        "id": "not",
+                        "label": "Not disappointed"
+                    }
+                ]
+            },
+            {
+                "id": "who",
+                "type": "text",
+                "text": "What kind of person would get the most out of Tidewell?",
+                "required": false
+            },
+            {
+                "id": "benefit",
+                "type": "text",
+                "text": "What is the main thing Tidewell helps you with?",
+                "required": false
+            },
+            {
+                "id": "improve",
+                "type": "text",
+                "text": "How could we make Tidewell better for you?",
+                "required": false,
+                "voice": true
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thank you. This shapes what we build next.",
+                "required": false
+            }
+        ],
+        "appearance": {
+            "position": "bottom-right",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 5000,
+        "org": "Tidewell"
+    }
+}

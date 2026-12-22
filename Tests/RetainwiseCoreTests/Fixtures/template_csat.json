@@ -1,0 +1,65 @@
+{
+    "survey": {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "version": 1,
+        "locale": "en",
+        "questions": [
+            {
+                "id": "rating",
+                "type": "rating",
+                "text": "How would you rate the help you got today?",
+                "required": true,
+                "scale": 5,
+                "labels": {
+                    "low": "Very poor",
+                    "high": "Excellent"
+                }
+            },
+            {
+                "id": "solved",
+                "type": "yesno",
+                "text": "Did we solve your problem?",
+                "required": true
+            },
+            {
+                "id": "better",
+                "type": "text",
+                "text": "What could we have done better?",
+                "required": false,
+                "placeholder": "Optional. Your answer goes to the support team.",
+                "show_if": {
+                    "match": "any",
+                    "rules": [
+                        {
+                            "q": "rating",
+                            "op": "lte",
+                            "value": 3
+                        },
+                        {
+                            "q": "solved",
+                            "op": "eq",
+                            "value": "no"
+                        }
+                    ]
+                }
+            },
+            {
+                "id": "thanks",
+                "type": "thanks",
+                "text": "Thanks for telling us.",
+                "required": false,
+                "body": "Your answer goes straight to the people who helped you."
+            }
+        ],
+        "appearance": {
+            "position": "modal",
+            "color": "#2846EB",
+            "radius": 10,
+            "theme": "light",
+            "powered_by": true,
+            "badge": "https://retainwise.io/?ref=badge"
+        },
+        "ui": {},
+        "delay_ms": 0
+    }
+}

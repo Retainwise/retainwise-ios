@@ -20,9 +20,6 @@ jobs:
         run: xcodebuild -scheme Retainwise -destination 'generic/platform=iOS Simulator' build -quiet
       - name: Type-check as one CocoaPods module, and the demo app
         run: sh Scripts/typecheck-ios.sh
-  pod:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@v4
+      # In the same job: free macOS runners are scarce, and a second job can wait in the queue until it is dropped.
       - name: Lint the git-based pod
         run: pod lib lint Retainwise.podspec --allow-warnings

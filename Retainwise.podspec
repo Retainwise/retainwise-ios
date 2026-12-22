@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.source           = { :git => 'https://github.com/retainwise/retainwise-ios.git', :tag => s.version.to_s }
 
   s.ios.deployment_target = '15.0'
-  s.swift_versions   = ['5.9', '5.10', '6.0']
+  s.swift_versions   = ['5.9', '5.10'] # Swift 5 language mode, as Package.swift (tools 5.9); apps in Swift 6 mode can still use it
   s.frameworks       = 'Foundation', 'UIKit', 'SwiftUI', 'AVFoundation'
 
   # One module named Retainwise: the core and the UI are compiled together, so `import Retainwise` is all an app

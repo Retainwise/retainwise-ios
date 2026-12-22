@@ -70,10 +70,10 @@ struct SettingsScreen: View {
 /// A survey payload with every kind of step, for Preview (nothing is saved).
 enum DemoSurvey {
     static let json = """
-    {"id":"00000000-0000-4000-8000-0000000000de","version":1,"locale":"en","delay_ms":0,"org":"Acme",
+    {"id":"00000000-0000-4000-8000-0000000000de","version":1,"locale":"en","delay_ms":0,"org":"Tidewell",
      "appearance":{"position":"bottom-right","color":"#2846EB","radius":12,"theme":"auto","powered_by":true},
      "questions":[
-      {"id":"score","type":"nps","text":"Hi {{first_name | there}}, how likely are you to recommend Acme?","required":true,
+      {"id":"score","type":"nps","text":"Hi {{first_name | there}}, how likely are you to recommend Tidewell?","required":true,
        "labels":{"low":"Not likely","high":"Very likely"},"logic":[{"op":"lte","value":6,"goto":"fix"}]},
       {"id":"love","type":"multi","text":"What do you love?","required":true,
        "options":[{"id":"speed","label":"Speed"},{"id":"price","label":"Price"},{"id":"support","label":"Support"}]},
@@ -82,7 +82,7 @@ enum DemoSurvey {
       {"id":"fix","type":"text","text":"What should we fix first?","required":false,"placeholder":"A sentence or two","voice":true,
        "show_if":{"match":"all","rules":[{"q":"score","op":"lte","value":6}]}},
       {"id":"editor","type":"stars","text":"Rate the new editor","required":true},
-      {"id":"ease","type":"ces","text":"Acme made it easy to get done what I came to do.","required":true,
+      {"id":"ease","type":"ces","text":"Tidewell made it easy to get done what I came to do.","required":true,
        "labels":{"low":"Strongly disagree","high":"Strongly agree"}},
       {"id":"plan","type":"single","text":"Which plan are you on?","required":true,"options":[{"id":"free","label":"Free"},{"id":"pro","label":"Pro"}]},
       {"id":"again","type":"yesno","text":"Would you buy again?","required":true},

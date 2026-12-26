@@ -17,7 +17,7 @@ import Testing
         let r = server.requests[0]
         #expect(r.path == "identify")
         #expect(r.headers["X-Retainwise-Key"] == server.key)
-        #expect(r.headers["X-Retainwise-Client"] == "ios/0.1.0")
+        #expect(r.headers["X-Retainwise-Client"] == "ios/0.2.0")
         #expect(r.headers["Content-Type"] == "application/json")
         let anon = try #require(r.body["anonymous_id"]?.stringValue)
         #expect(anon.range(of: "^a_[0-9a-f]{32}$", options: .regularExpression) != nil)

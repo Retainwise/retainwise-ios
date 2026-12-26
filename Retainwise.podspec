@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'Retainwise'
-  s.version          = '0.1.0'
+  s.version          = '0.2.0'
   s.summary          = 'In-app NPS and feedback surveys for iOS, from retainwise.'
   s.description      = <<-DESC
     Show retainwise surveys (NPS, CSAT, CES, ratings, choices, open questions with voice notes) inside your iOS app,

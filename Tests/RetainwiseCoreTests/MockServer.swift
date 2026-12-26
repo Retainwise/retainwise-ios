@@ -8,6 +8,9 @@ final class MockServer: @unchecked Sendable {
         let path: String
         let body: [String: RetainwiseValue]
         let headers: [String: String]
+        /// What followed the ? (a voice note's facts), and the body as it came.
+        var query: [String: String] = [:]
+        var data = Data()
     }
 
     enum Reply {
@@ -64,9 +67,10 @@ final class MockServer: @unchecked Sendable {
     }
 
     /// A client wired to this server, with its own memory storage.
-    func client(storage: RetainwiseStorage = MemoryStorage(), languages: [String] = ["en-GB", "fr"], retryBase: TimeInterval = 5) -> RetainwiseClient {
+    func client(storage: RetainwiseStorage = MemoryStorage(), languages: [String] = ["en-GB", "fr"], retryBase: TimeInterval = 5,
+                now: @escaping @Sendable () -> Date = { Date() }, voiceDirectory: URL? = nil) -> RetainwiseClient {
         let c = RetainwiseClient(storage: storage, urlSessionConfiguration: MockServer.configuration(), retryBase: retryBase,
-                                 languages: { languages })
+                                 now: now, languages: { languages }, voiceDirectory: voiceDirectory)
         c.device = DeviceInfo(appVersion: "2.3.1", osVersion: "17.4", device: "phone")
         return c
     }
@@ -85,7 +89,8 @@ final class MockURLProtocol: URLProtocol {
         let path = url.path.replacingOccurrences(of: "/api/v1/", with: "")
         let data = request.httpBody ?? MockURLProtocol.read(request.httpBodyStream)
         let body = (try? JSONDecoder().decode([String: RetainwiseValue].self, from: data)) ?? [:]
-        let (reply, latency) = server.record(.init(path: path, body: body, headers: request.allHTTPHeaderFields ?? [:]))
+        let (reply, latency) = server.record(.init(path: path, body: body, headers: request.allHTTPHeaderFields ?? [:],
+                                                    query: MockURLProtocol.query(url), data: data))
         let respond = { [weak self] in
             guard let self = self else { return }
             defer { server.finished() }
@@ -107,6 +112,12 @@ final class MockURLProtocol: URLProtocol {
     }
 
     override func stopLoading() {}
+
+    static func query(_ url: URL) -> [String: String] {
+        var out: [String: String] = [:]
+        for i in URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? [] { out[i.name] = i.value }
+        return out
+    }
 
     static func read(_ stream: InputStream?) -> Data {
         guard let s = stream else { return Data() }

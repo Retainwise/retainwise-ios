@@ -40,11 +40,12 @@ final class RequestQueue: @unchecked Sendable {
     private let timer = Locked<Task<Void, Never>?>(nil)
 
     init(storage: RetainwiseStorage, log: Logger, now: @escaping @Sendable () -> Date, retryBase: TimeInterval,
+         onAnswer: @escaping @Sendable (String, JSONObject, APIResult) -> Void = { _, _, _ in },
          onWrongRegion: @escaping @Sendable (String) -> Void) {
         var cont: AsyncStream<Job>.Continuation!
         let stream = AsyncStream<Job>(bufferingPolicy: .unbounded) { cont = $0 }
         let box = WeakQueue()
-        let w = Worker(storage: storage, log: log, now: now, retryBase: retryBase, onWrongRegion: onWrongRegion,
+        let w = Worker(storage: storage, log: log, now: now, retryBase: retryBase, onAnswer: onAnswer, onWrongRegion: onWrongRegion,
                        scheduler: { delay in box.queue?.flushLater(after: delay) })
         worker = w
         continuation = cont
@@ -87,6 +88,8 @@ actor Worker {
     private let log: Logger
     private let now: @Sendable () -> Date
     private let retryBase: TimeInterval
+    /// A save the server took or refused for good (response id, what was sent, the outcome): not one kept for later.
+    private let onAnswer: @Sendable (String, JSONObject, APIResult) -> Void
     private let onWrongRegion: @Sendable (String) -> Void
     private var api: APIClient?
     private var host = ""
@@ -100,12 +103,14 @@ actor Worker {
     static let maxAttempts = 20
 
     init(storage: RetainwiseStorage, log: Logger, now: @escaping @Sendable () -> Date, retryBase: TimeInterval,
+         onAnswer: @escaping @Sendable (String, JSONObject, APIResult) -> Void = { _, _, _ in },
          onWrongRegion: @escaping @Sendable (String) -> Void, scheduler: @escaping @Sendable (TimeInterval) -> Void) {
         self.scheduler = scheduler
         self.storage = storage
         self.log = log
         self.now = now
         self.retryBase = retryBase
+        self.onAnswer = onAnswer
         self.onWrongRegion = onWrongRegion
         if let s = storage.string(Keys.pending), let d = s.data(using: .utf8),
            let list = try? JSONDecoder().decode([PendingResponse].self, from: d) {
@@ -142,11 +147,13 @@ actor Worker {
                 switch result {
                 case .ok:
                     remove(id)
+                    onAnswer(id, sent, result)
                 case _ where result.isRetryable:
                     keep(id: id, body: sent)
                     log.log("offline: kept answers", id, "to retry")
                 default:
                     remove(id) // 4xx: never retried
+                    onAnswer(id, sent, result)
                 }
             }
             if case .ok = result { log.log(path, "ok") } else { log.log(path, "failed", "\(result)") }
@@ -215,6 +222,7 @@ actor Worker {
             case .ok:
                 log.log("sent kept answers", entry.id)
                 remove(entry.id)
+                onAnswer(entry.id, body, result)
             case _ where result.isRetryable:
                 if let i = pending.firstIndex(where: { $0.id == entry.id }) {
                     pending[i].attempts += 1
@@ -226,6 +234,7 @@ actor Worker {
             default:
                 log.log("dropped kept answers", entry.id, "\(result)")
                 remove(entry.id)
+                onAnswer(entry.id, body, result)
             }
         }
         schedule()

@@ -8,7 +8,7 @@ The package is installed with Swift Package Manager straight from this repositor
 3. Tag the commit with a plain semantic version and push the tag:
 
    ```sh
-   git tag 0.1.1 && git push origin 0.1.1
+   git tag 0.2.0 && git push origin 0.2.0
    ```
 
 4. Check it in a new Xcode project: File → Add Package Dependencies… → `https://github.com/retainwise/retainwise-ios`.
@@ -18,4 +18,6 @@ CocoaPods: the trunk stopped taking new pods in December 2026, so there is no `p
 CocoaPods install from the git tag (see README).
 
 Before 1.0, also check by hand on an iPhone and an iPad simulator and a real phone: each question type in light and
-dark mode and at the largest text size, VoiceOver focus and labels, the sheet resizing, and a voice note.
+dark mode and at the largest text size, VoiceOver focus and labels, the sheet resizing, and a voice note:
+record, play, delete, record again, send, then hear it and read it in retainwise. Send one in airplane mode too, then
+switch the network back on.

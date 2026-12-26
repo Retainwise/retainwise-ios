@@ -6,10 +6,10 @@ public enum Strings {
     static let table: [String: [String: String]] = [
         "en": [
             "next": "Next", "submit": "Submit", "close": "Close survey", "of": "of", "skip": "Skip", "type": "Type your answer",
-            "by": "Powered by", "yes": "Yes", "no": "No", "name": "Name", "email": "Email", "phone": "Phone", "stars": "stars",
+            "by": "Powered by", "sent": "Your feedback is on its way.", "privacy": "Privacy notice", "yes": "Yes", "no": "No", "name": "Name", "email": "Email", "phone": "Phone", "stars": "stars",
             "vRecord": "Record a voice note", "vStop": "Stop recording", "vPlay": "Play voice note", "vPause": "Pause voice note",
             "vDelete": "Delete voice note", "vAgain": "Record again", "vNote": "Voice note",
-            "vConsent": "Your voice note goes to {org} with your answer.", "vConsentAny": "Your voice note is sent with your answer.",
+            "vConsent": "Your voice note goes to {org} with your answer and is written out as text.", "vConsentAny": "Your voice note is sent with your answer and written out as text.",
             "vWait": "Allow the microphone to start recording.", "vRec": "Recording. Select Stop recording when you are done.",
             "vDone": "Voice note recorded, {time} long. You can play it, record again or send it.",
             "vMax": "Recording stopped at the 2 minute limit.", "vLeft": "{time} left",
@@ -19,10 +19,10 @@ public enum Strings {
         ],
         "fr": [
             "next": "Suivant", "submit": "Envoyer", "close": "Fermer", "of": "sur", "skip": "Passer", "type": "Votre réponse",
-            "by": "Propulsé par", "yes": "Oui", "no": "Non", "name": "Nom", "email": "E-mail", "phone": "Téléphone", "stars": "étoiles",
+            "by": "Propulsé par", "sent": "Votre avis est en route.", "privacy": "Avis de confidentialité", "yes": "Oui", "no": "Non", "name": "Nom", "email": "E-mail", "phone": "Téléphone", "stars": "étoiles",
             "vRecord": "Enregistrer un message vocal", "vStop": "Arrêter l'enregistrement", "vPlay": "Écouter le message vocal",
             "vPause": "Mettre en pause", "vDelete": "Supprimer le message vocal", "vAgain": "Recommencer", "vNote": "Message vocal",
-            "vConsent": "Votre message vocal est envoyé à {org} avec votre réponse.", "vConsentAny": "Votre message vocal est envoyé avec votre réponse.",
+            "vConsent": "Votre message vocal est envoyé à {org} avec votre réponse, puis transcrit en texte.", "vConsentAny": "Votre message vocal est envoyé avec votre réponse, puis transcrit en texte.",
             "vWait": "Autorisez le micro pour commencer l'enregistrement.",
             "vRec": "Enregistrement en cours. Choisissez Arrêter l'enregistrement quand vous avez fini.",
             "vDone": "Message vocal enregistré, durée {time}. Vous pouvez l’écouter, recommencer ou l’envoyer.",
@@ -33,10 +33,10 @@ public enum Strings {
         ],
         "de": [
             "next": "Weiter", "submit": "Senden", "close": "Schließen", "of": "von", "skip": "Überspringen", "type": "Ihre Antwort",
-            "by": "Bereitgestellt von", "yes": "Ja", "no": "Nein", "name": "Name", "email": "E-Mail", "phone": "Telefon", "stars": "Sterne",
+            "by": "Bereitgestellt von", "sent": "Ihr Feedback ist unterwegs.", "privacy": "Datenschutzhinweis", "yes": "Ja", "no": "Nein", "name": "Name", "email": "E-Mail", "phone": "Telefon", "stars": "Sterne",
             "vRecord": "Sprachnachricht aufnehmen", "vStop": "Aufnahme beenden", "vPlay": "Sprachnachricht abspielen", "vPause": "Pause",
             "vDelete": "Sprachnachricht löschen", "vAgain": "Neu aufnehmen", "vNote": "Sprachnachricht",
-            "vConsent": "Ihre Sprachnachricht geht mit Ihrer Antwort an {org}.", "vConsentAny": "Ihre Sprachnachricht wird mit Ihrer Antwort gesendet.",
+            "vConsent": "Ihre Sprachnachricht geht mit Ihrer Antwort an {org} und wird als Text abgeschrieben.", "vConsentAny": "Ihre Sprachnachricht wird mit Ihrer Antwort gesendet und als Text abgeschrieben.",
             "vWait": "Erlauben Sie das Mikrofon, um die Aufnahme zu starten.",
             "vRec": "Aufnahme läuft. Wählen Sie Aufnahme beenden, wenn Sie fertig sind.",
             "vDone": "Sprachnachricht aufgenommen, {time} lang. Sie können sie anhören, neu aufnehmen oder senden.",
@@ -47,10 +47,10 @@ public enum Strings {
         ],
         "es": [
             "next": "Siguiente", "submit": "Enviar", "close": "Cerrar", "of": "de", "skip": "Omitir", "type": "Tu respuesta",
-            "by": "Con la tecnología de", "yes": "Sí", "no": "No", "name": "Nombre", "email": "Correo", "phone": "Teléfono", "stars": "estrellas",
+            "by": "Con la tecnología de", "sent": "Tu opinión está en camino.", "privacy": "Aviso de privacidad", "yes": "Sí", "no": "No", "name": "Nombre", "email": "Correo", "phone": "Teléfono", "stars": "estrellas",
             "vRecord": "Grabar una nota de voz", "vStop": "Detener la grabación", "vPlay": "Escuchar la nota de voz", "vPause": "Pausar",
             "vDelete": "Eliminar la nota de voz", "vAgain": "Grabar de nuevo", "vNote": "Nota de voz",
-            "vConsent": "Tu nota de voz se envía a {org} con tu respuesta.", "vConsentAny": "Tu nota de voz se envía con tu respuesta.",
+            "vConsent": "Tu nota de voz se envía a {org} con tu respuesta y se transcribe a texto.", "vConsentAny": "Tu nota de voz se envía con tu respuesta y se transcribe a texto.",
             "vWait": "Permite el micrófono para empezar a grabar.", "vRec": "Grabando. Elige Detener la grabación cuando termines.",
             "vDone": "Nota de voz grabada, dura {time}. Puedes escucharla, grabar de nuevo o enviarla.",
             "vMax": "Grabación detenida al llegar a 2 minutos.", "vLeft": "quedan {time}",
@@ -67,6 +67,8 @@ public enum Strings {
         let src = table[lang] ?? en
         var out: [String: String] = [:]
         for (k, v) in en { out[k] = overrides[k] ?? src[k] ?? v }
+        // The line under a thank-you: nothing in a language we don't have, rather than English under it.
+        if table[lang] == nil && overrides["sent"] == nil { out["sent"] = "" }
         return out
     }
 
@@ -75,6 +77,13 @@ public enum Strings {
         var out = s
         for (k, v) in map { out = out.replacingOccurrences(of: "{\(k)}", with: v) }
         return out
+    }
+
+    /// The answer box's placeholder. One that talks about voice is not used when no voice note can be left.
+    public static func placeholder(_ own: String?, voice: Bool, fallback: String) -> String {
+        guard let p = own, !p.isEmpty else { return fallback }
+        let aboutVoice = p.range(of: "voice|vocal|sprach|voz", options: [.regularExpression, .caseInsensitive]) != nil
+        return aboutVoice && !voice ? fallback : p
     }
 
     /// 0:12, 1:05

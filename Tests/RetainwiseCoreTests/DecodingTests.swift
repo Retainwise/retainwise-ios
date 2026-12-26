@@ -115,6 +115,23 @@ import Testing
         #expect(csat.questions[2].showIf?.matchAny == true)
     }
 
+    @Test func privacyNotice() throws {
+        func look(_ privacy: String) throws -> Look {
+            try Survey.decode(Data(#"{"id":"x","version":1,"questions":[{"id":"a","type":"text","text":"Why?"}],"appearance":{"radius":8\#(privacy)}}"#.utf8)).look
+        }
+        let n = try look(#","privacy":{"url":"https://tidewell.io/privacy","text":" We use your answers to improve our coffee. "}"#).privacy
+        #expect(n?.url == "https://tidewell.io/privacy")
+        #expect(n?.text == "We use your answers to improve our coffee.")
+        #expect(try look(#","privacy":{"url":"https://tidewell.io/privacy"}"#).privacy?.text == "")
+        #expect(try look("").privacy == nil)
+        for bad in ["http://tidewell.io", "javascript:alert(1)", "https://a b", ""] {
+            #expect(try look(#","privacy":{"url":"\#(bad)","text":"x"}"#).privacy == nil, "\(bad)")
+        }
+        #expect(try look(#","privacy":"https://tidewell.io""#).privacy == nil)
+        #expect(["en", "fr", "de", "es", "hi"].map { Strings.resolve(locale: $0)["privacy"] ?? "" }
+            == ["Privacy notice", "Avis de confidentialité", "Datenschutzhinweis", "Aviso de privacidad", "Privacy notice"])
+    }
+
     @Test func lenientDecoding() throws {
         let json = """
         {"id":"x","version":2,"questions":[{"id":"a","type":"slider","text":"New?"},{"id":"b","type":"rating","text":"R","scale":40}],

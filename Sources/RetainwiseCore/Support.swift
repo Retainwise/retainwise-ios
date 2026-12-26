@@ -1,8 +1,8 @@
 import Foundation
 
-/// SDK name and version, sent as `X-Retainwise-Client: ios/0.1.0`.
+/// SDK name and version, sent as `X-Retainwise-Client: ios/0.2.0`.
 public enum RetainwiseSDK {
-    public static let version = "0.1.0"
+    public static let version = "0.2.0"
     public static let clientHeader = "ios/" + version
 }
 
@@ -94,6 +94,7 @@ enum Keys {
     static let first = "retainwise_first"
     static let session = "retainwise_session"
     static let pending = "retainwise_pending"
+    static let voice = "retainwise_voice"
 }
 
 enum Ids {

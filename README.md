@@ -17,35 +17,51 @@ the phone was offline.
 
 **Swift Package Manager.** In Xcode: File → Add Package Dependencies… →
 `https://github.com/retainwise/retainwise-ios`, version
-`0.1.0` or later, and add the **Retainwise** library to your app target. Or in `Package.swift`:
+`0.2.0` or later, and add the **Retainwise** library to your app target. Or in `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/retainwise/retainwise-ios", from: "0.1.0"),
+.package(url: "https://github.com/retainwise/retainwise-ios", from: "0.2.0"),
 // …
 .target(name: "YourApp", dependencies: [.product(name: "Retainwise", package: "retainwise-ios")]),
 ```
 
 **CocoaPods.** The CocoaPods trunk stopped taking new pods in December 2026, so `Retainwise` is not on it. If your
 app still uses CocoaPods, install from this repository's tag:
-`pod 'Retainwise', :git => 'https://github.com/retainwise/retainwise-ios.git', :tag => '0.1.0'`.
+`pod 'Retainwise', :git => 'https://github.com/retainwise/retainwise-ios.git', :tag => '0.2.0'`.
 
 `RetainwiseCore` is also a product: the engine without any UI (for apps that draw their own survey). Most apps want
 `Retainwise`.
 
 ### Voice notes: Info.plist
 
-Open questions can offer "Record a voice note". iOS needs a reason before an app may use the microphone, so add this
-to your app's Info.plist (Target → Info → Custom iOS Target Properties):
+Open questions can offer "Record a voice note": you play it in retainwise and read it written out. iOS needs a reason
+before an app may use the microphone, so add this to your app's Info.plist (Target → Info → Custom iOS Target
+Properties), in your own words:
 
 ```xml
 <key>NSMicrophoneUsageDescription</key>
-<string>Record a voice note to answer a survey, if you want to.</string>
+<string>To answer a survey with a voice note. It is sent with your answer and written out as text.</string>
 ```
 
-Without the key the button is simply not shown and people type instead. The microphone is only asked for when someone
-presses the button, it is released as soon as they stop, and **the audio never leaves the device**: the answer saved is
-text, `Voice note (0:12)` (after what they typed, if anything). The recording is a temporary file, deleted as soon as
-the survey moves on or closes.
+Without the key the button is simply not shown and people type instead.
+
+- **When it records.** The microphone is asked for only when someone taps the button, and released as soon as they stop
+  (2 minutes at most). They can play the note, delete it or record it again. Nothing is sent until they press Next or
+  Submit. If they delete it or close the survey first, the recording is deleted.
+- **What is sent.** First the answer, as text: `Voice note (0:12)`, after what they typed, if anything. Then the
+  recording (AAC in an .m4a file, about 0.25 MB a minute), to your data region over https. It is stored encrypted there,
+  and its words are added to the answer.
+- **On a bad network.** The recording goes up on its own, so the survey and the other answers never wait for it. If it
+  fails it is tried again after 3, 15 and 60 seconds, then every 5 minutes and when the app is opened again, for an
+  hour. Offline, it waits with its answer and goes when that is saved, also after a restart.
+- **If it never gets through,** the recording is deleted from the phone and the answer stays as text: you see
+  `Voice note (0:12)` with nothing to play. The server takes a recording for 2 hours after the survey's first saved
+  answer, so a phone that is offline for longer loses it.
+- **On the phone** it is a file in the app's caches folder, never in a backup. It is deleted once the server has it.
+- If retainwise can't take recordings, the button goes away and people type.
+
+The recording is personal data. In App Store Connect, add **Audio Data** to your app's privacy answers when you turn voice
+notes on, and make sure your privacy notice covers it.
 
 ## Quick start
 
@@ -150,12 +166,12 @@ Events: `shown`, `answered` (each answer saved), `completed`, `thanks`, `closed(
 - **Offline.** Answers that fail with a network error or a server error (5xx) are kept on the device and retried with
   the same ids (backoff from 5 seconds to 10 minutes; at launch, on foreground and as soon as any request succeeds).
   Errors like a refused answer (4xx) are never retried. At most 50 surveys' answers are kept, for at most 7 days.
-  Nothing else is stored.
+  A voice note waiting to be sent is kept too (see "Voice notes"). Nothing else is stored.
 - **What is sent.** With every call: the anonymous id, the user id and hash after `identify`, `platform: "ios"`, the
   current screen, the app version, the iOS version and `phone` or `tablet`, plus the header
-  `X-Retainwise-Client: ios/0.1.0`. With survey checks: the device's preferred languages (or the one you set), the
+  `X-Retainwise-Client: ios/0.2.0`. With survey checks: the device's preferred languages (or the one you set), the
   country you set, and how long this visit and this person have been around (for "show after N seconds" rules).
-  Never a web address.
+  After an answer with a voice note is saved: its recording. Never a web address.
 - **Delays.** A survey's "wait N seconds" runs on the device; a survey waiting for a later moment is checked again when
   it is due.
 
@@ -172,19 +188,21 @@ Events: `shown`, `answered` (each answer saved), `completed`, `thanks`, `closed(
 
 This SDK was written on a Mac with the Swift 6 command line tools, without Xcode:
 
-- **Compiled and tested on macOS:** `RetainwiseCore` and the SwiftUI views (`swift build`), and 39 offline tests with a
-  mock server (`swift test`, swift-testing): queue order, identify before the next check, ids, the mobile fields,
+- **Compiled and tested on macOS:** `RetainwiseCore` and the SwiftUI views (`swift build`), and 52 offline tests with a
+  mock server (`swift test`, swift-testing): voice note uploads (order, retries, refusals, a restart, deleting the
+  file), queue order, identify before the next check, ids, the mobile fields,
   survey decoding from real server payloads (every question type), logic, personal text, strings, the full survey
   flow with a fake presenter, offline retry with backoff, region and 4xx handling.
 - **Live:** `RETAINWISE_LIVE=1 swift test --filter LiveTests` against the local dev server: identify, track, group,
-  mobile eligibility, displays and answers for the seeded surveys (stored by the server as channel `ios`, client
-  `ios/0.1.0`).
+  mobile eligibility, displays and answers for the seeded surveys, and a voice note: an .m4a made on a Mac with the
+  recorder's settings (6 seconds, and 2 minutes at 514 KB) was taken, played back in Chrome and read by the server's
+  ffmpeg (stored by the server as channel `ios`, client `ios/0.2.0`).
 - **Type-checked for iOS, not built:** `Scripts/typecheck-ios.sh` type-checks every file for iOS 15 against the
   Mac Catalyst SDK in the command line tools, including the UIKit presenter, voice notes (AVFoundation), the demo
   app, and the single-module CocoaPods layout.
 - **Built with Xcode on every push** (GitHub Actions, `.github/workflows/ci.yml`): the tests, an iOS build, an iOS
   Simulator build, the type-check, and `pod lib lint` for the git-based pod.
-- **Not done yet (0.1.0 is a beta):** running the UI by hand on iPhone and iPad, VoiceOver and Dynamic Type checks,
+- **Not done yet (0.2.0 is a beta):** running the UI by hand on iPhone and iPad, VoiceOver and Dynamic Type checks,
   and recording a real voice note on a phone. Please report anything that looks wrong in Issues.
 
 Tests need Xcode 16 or the Swift 6 toolchain (swift-testing); the package itself builds with Swift 5.9 and later.

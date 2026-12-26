@@ -73,6 +73,14 @@ struct SurveyCard: View {
                     .padding(.trailing, 36)
                     .accessibilityHidden(true)
             }
+            if q.type == .thanks {
+                Image(systemName: "checkmark.circle.fill")
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(Color.white, Theme.hex(0x1F9D55))
+                    .font(.system(size: 40))
+                    .padding(.top, 8)
+                    .accessibilityHidden(true)
+            }
             HStack(alignment: .top, spacing: 8) {
                 Text(model.personal(q.type == .redirect && q.text.isEmpty ? "…" : q.text))
                     .font(theme.font(.headline, .semibold))
@@ -98,10 +106,20 @@ struct SurveyCard: View {
                     .foregroundColor(theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
+            } else if q.type == .thanks, !model.t("sent").isEmpty {
+                // A thank-you without words of its own under it says that the answer went off.
+                Text(model.t("sent"))
+                    .font(theme.font(.subheadline))
+                    .foregroundColor(theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
             }
             StepView(model: model, theme: theme)
                 .id(model.stepId) // fresh state per question: nothing of the last one is kept
                 .padding(.top, model.isEnding ? 0 : 14)
+            if let notice = model.survey.look.privacy, let url = URL(string: notice.url) {
+                privacy(notice, url).padding(.top, 14)
+            }
             if model.survey.look.showsBadge {
                 badge.frame(maxWidth: .infinity).padding(.top, 14)
             }
@@ -120,10 +138,31 @@ struct SurveyCard: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { titleFocused = true }
     }
 
+    /// The company's own line, then "Privacy notice". The whole line opens the page in the browser.
+    private func privacy(_ notice: PrivacyNotice, _ url: URL) -> some View {
+        let link = Text(model.t("privacy")).underline()
+        return Button(action: { openURL(url) }) {
+            (notice.text.isEmpty ? link : Text(notice.text + " ") + link)
+                .font(theme.font(.caption))
+                .foregroundColor(theme.muted)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel((notice.text.isEmpty ? "" : notice.text + " ") + model.t("privacy"))
+        .accessibilityAddTraits(.isLink)
+    }
+
     @ViewBuilder private var badge: some View {
-        let label = (Text(model.t("by") + " ") + Text("retainwise").fontWeight(.semibold).foregroundColor(theme.fg))
-            .font(theme.font(.caption2))
-            .foregroundColor(theme.muted)
+        let label = HStack(spacing: 4) {
+            Text(model.t("by")).foregroundColor(theme.muted)
+            RetainwiseMark().fill(Theme.hex(0x2846EB)).frame(width: 13, height: 10)
+            Text("retainwise").fontWeight(.semibold).foregroundColor(theme.fg)
+        }
+        .font(theme.font(.caption2))
+        .accessibilityElement(children: .ignore)
         if let b = model.survey.look.badge, let url = URL(string: b) {
             Button(action: { openURL(url) }) { label.frame(minHeight: 44) }
                 .buttonStyle(.plain)
@@ -132,6 +171,20 @@ struct SurveyCard: View {
         } else {
             label.accessibilityLabel(model.t("by") + " retainwise")
         }
+    }
+}
+
+/// The retainwise mark (public/assets/brand/logo-mark.svg), always in the brand blue: the "Powered by" line.
+struct RetainwiseMark: Shape {
+    func path(in r: CGRect) -> Path {
+        let x = r.width / 80, y = r.height / 60
+        func at(_ a: CGFloat, _ b: CGFloat) -> CGPoint { CGPoint(x: r.minX + a * x, y: r.minY + b * y) }
+        var p = Path()
+        p.addLines([at(40, 0), at(0, 40), at(23.6, 40)])
+        p.closeSubpath()
+        p.addLines([at(40, 0), at(80, 40), at(56, 40), at(40, 60)])
+        p.closeSubpath()
+        return p
     }
 }
 

@@ -344,8 +344,18 @@ struct TextQuestion: View {
     @StateObject private var voice = VoiceRecorder()
     #endif
 
+    /// Voice notes: the survey asks for them, the server takes them and the app declares the microphone.
+    private var offersVoice: Bool {
+        #if os(iOS)
+        return VoiceRecorder.isAvailable && (voice.phase != .idle || model.session.takesVoice(model.index)) // never pulled away mid-recording
+        #else
+        return false
+        #endif
+    }
+
     var body: some View {
         let q = model.question
+        let hint = Strings.placeholder(q.placeholder, voice: offersVoice, fallback: model.t("type"))
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $text)
@@ -355,9 +365,9 @@ struct TextQuestion: View {
                     .padding(.horizontal, 7)
                     .padding(.vertical, 4)
                     .accessibilityLabel(model.personal(q.text))
-                    .accessibilityHint(q.placeholder ?? model.t("type"))
+                    .accessibilityHint(hint)
                 if text.isEmpty {
-                    Text(q.placeholder ?? model.t("type"))
+                    Text(hint)
                         .font(theme.font(.body))
                         .foregroundColor(theme.muted)
                         .padding(.horizontal, 12)
@@ -370,7 +380,7 @@ struct TextQuestion: View {
             .overlay(RoundedRectangle(cornerRadius: theme.small, style: .continuous).stroke(theme.line, lineWidth: 1))
             .onChange(of: text) { v in if v.count > 5000 { text = String(v.prefix(5000)) } }
             #if os(iOS)
-            if q.voice && VoiceRecorder.isAvailable {
+            if offersVoice {
                 VoiceNoteView(recorder: voice, theme: theme, strings: model.session.strings, org: model.survey.org)
                     .padding(.top, 10)
             }
@@ -380,7 +390,7 @@ struct TextQuestion: View {
             }
         }
         #if os(iOS)
-        .onDisappear { voice.destroy() } // the audio of an answered question is never kept
+        .onDisappear { voice.destroy() } // deletes a recording that was not sent
         #endif
     }
 
@@ -398,10 +408,12 @@ struct TextQuestion: View {
         guard ready else { return }
         #if os(iOS)
         let answer = Strings.voiceAnswer(typed: text, seconds: voice.hasRecording ? voice.duration : nil)
+        let clip = voice.take()
         voice.destroy()
         #else
         let answer = Strings.voiceAnswer(typed: text, seconds: nil)
+        let clip: VoiceClip? = nil
         #endif
-        model.answer(.string(answer))
+        model.answer(.string(answer), voice: clip)
     }
 }

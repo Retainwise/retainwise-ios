@@ -48,6 +48,25 @@ struct APIClient: Sendable {
         } catch {
             return .failed(status: 400, code: "encode", message: "\(error)", field: nil)
         }
+        return await send(req)
+    }
+
+    /// POSTs a file as it is (a voice note's recording), with its facts in the query.
+    func upload(host: String, key: String, path: String, query: [(String, String)], type: String, body: Data) async -> APIResult {
+        var parts = URLComponents(string: host + "/api/v1/" + path)
+        parts?.queryItems = query.map { URLQueryItem(name: $0.0, value: $0.1) }
+        guard let url = parts?.url else { return .network("bad url") }
+        var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        req.httpMethod = "POST"
+        req.setValue(type, forHTTPHeaderField: "Content-Type")
+        req.setValue("application/json", forHTTPHeaderField: "Accept")
+        req.setValue(key, forHTTPHeaderField: "X-Retainwise-Key")
+        req.setValue(RetainwiseSDK.clientHeader, forHTTPHeaderField: "X-Retainwise-Client")
+        req.httpBody = body
+        return await send(req)
+    }
+
+    private func send(_ req: URLRequest) async -> APIResult {
         do {
             let (data, response) = try await session.data(for: req)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0

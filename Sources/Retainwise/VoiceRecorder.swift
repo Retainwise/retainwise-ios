@@ -7,9 +7,10 @@ import RetainwiseCore
 #endif
 
 /// Voice notes for open questions, the same rules as the widget (docs/SDK.md, Voice notes):
-/// the microphone is asked for only when the button is pressed and given back as soon as recording stops; the audio
-/// is a temporary file that never leaves the device and is deleted when the survey moves on or closes; the answer
-/// sent is text, `Voice note (0:12)`. Without `NSMicrophoneUsageDescription` in Info.plist the button is not shown.
+/// the microphone is asked for only when the button is pressed and given back as soon as recording stops. The person
+/// can play the recording, delete it or record again; it leaves the phone only when they send their answer
+/// (`take()`, then `VoiceUploads`), and is deleted when they don't. The answer itself is text, `Voice note (0:12)`.
+/// Without `NSMicrophoneUsageDescription` in Info.plist the button is not shown.
 final class VoiceRecorder: NSObject, ObservableObject, AVAudioRecorderDelegate, AVAudioPlayerDelegate {
     enum Phase: Equatable { case idle, asking, recording, review, denied, unavailable }
 
@@ -179,14 +180,22 @@ final class VoiceRecorder: NSObject, ObservableObject, AVAudioRecorderDelegate, 
         announce(t("vNone"))
     }
 
+    /// Hands the recording over, to be sent with the answer: the file is no longer this recorder's to delete.
+    func take() -> VoiceClip? {
+        guard hasRecording, let f = file else { return nil }
+        let peaks = summary(48).map { Int(($0 * 100).rounded()) }
+        file = nil
+        return VoiceClip(file: f, peaks: peaks)
+    }
+
     /// The whole recording squeezed into the bars, scaled so a quiet voice still has a shape.
-    private func summary() -> [CGFloat] {
+    private func summary(_ bars: Int = VoiceRecorder.bars) -> [CGFloat] {
         let n = samples.count
-        guard n > 0 else { return Array(repeating: 0.1, count: VoiceRecorder.bars) }
+        guard n > 0 else { return Array(repeating: 0.1, count: bars) }
         var out: [CGFloat] = []
-        for j in 0..<VoiceRecorder.bars {
-            let a = j * n / VoiceRecorder.bars
-            let b = max(a + 1, (j + 1) * n / VoiceRecorder.bars)
+        for j in 0..<bars {
+            let a = j * n / bars
+            let b = max(a + 1, (j + 1) * n / bars)
             out.append(samples[a..<min(b, n)].max() ?? 0)
         }
         let top = max(0.0001, out.max() ?? 1)

@@ -89,11 +89,29 @@ public final class SurveySession: @unchecked Sendable {
     /// True when answering step `i` ends the survey (the button says Submit).
     public func isLast(_ i: Int) -> Bool { flow.isLast(i, answers) }
 
+    /// May question `i` be answered with a voice note? No when the survey doesn't ask for one, or the server has said
+    /// it takes no recordings: people type instead.
+    public func takesVoice(_ i: Int) -> Bool {
+        i >= 0 && i < survey.questions.count && survey.questions[i].voice && client?.voice.takesVoice != false
+    }
+
     /// Answer step `i` (nil, "" or [] = skipped) and save the whole answer set. Returns what comes next.
+    /// `voice`: the recording of a voice note, when `value` has its label (`Strings.voiceAnswer`). It is sent once the
+    /// answer is saved, never before, and deleted from the phone afterwards. A preview sends nothing and deletes it.
     @discardableResult
-    public func answer(_ i: Int, _ value: RetainwiseValue?) -> Step {
-        guard i >= 0, i < survey.questions.count else { return .close }
+    public func answer(_ i: Int, _ value: RetainwiseValue?, voice: VoiceClip? = nil) -> Step {
+        guard i >= 0, i < survey.questions.count else {
+            if let v = voice { try? FileManager.default.removeItem(at: v.file) }
+            return .close
+        }
         let q = survey.questions[i]
+        if let v = voice {
+            if !isPreview, let c = client {
+                c.keep(v, response: responseId, question: q.id) // before the save, whose reply says how to send it
+            } else {
+                try? FileManager.default.removeItem(at: v.file)
+            }
+        }
         let (next, last, snapshot): (Int?, Bool, [String: RetainwiseValue]) = state.with { s in
             if SurveySession.isEmpty(value) { s.answers[q.id] = nil } else { s.answers[q.id] = value }
             let n = flow.next(i, s.answers)

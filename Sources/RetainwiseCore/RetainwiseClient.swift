@@ -39,6 +39,7 @@ public final class RetainwiseClient: @unchecked Sendable {
     let storage: RetainwiseStorage
     let log = Logger()
     let queue: RequestQueue
+    let voice: VoiceUploads
     private let sessionConfiguration: URLSessionConfiguration?
     private let now: @Sendable () -> Date
     private let languages: @Sendable () -> [String]
@@ -48,18 +49,23 @@ public final class RetainwiseClient: @unchecked Sendable {
     ///   - storage: where ids and unsent answers live (a UserDefaults suite of its own by default).
     ///   - urlSessionConfiguration: for tests (a mock URLProtocol) or proxies.
     ///   - retryBase: first retry delay for unsent answers, doubling up to 10 minutes.
+    ///   - voiceDirectory: where recordings wait to be sent (a folder of its own in the app's caches by default).
     public init(storage: RetainwiseStorage = UserDefaultsStorage(),
                 urlSessionConfiguration: URLSessionConfiguration? = nil,
                 retryBase: TimeInterval = 5,
                 now: @escaping @Sendable () -> Date = { Date() },
-                languages: @escaping @Sendable () -> [String] = { Locale.preferredLanguages }) {
+                languages: @escaping @Sendable () -> [String] = { Locale.preferredLanguages },
+                voiceDirectory: URL? = nil) {
         self.storage = storage
         self.sessionConfiguration = urlSessionConfiguration
         self.now = now
         self.languages = languages
         let log = self.log
         let box = WeakClient()
-        queue = RequestQueue(storage: storage, log: log, now: now, retryBase: retryBase) { message in
+        let voice = VoiceUploads(storage: storage, directory: voiceDirectory ?? VoiceUploads.defaultDirectory, log: log, now: now)
+        self.voice = voice
+        queue = RequestQueue(storage: storage, log: log, now: now, retryBase: retryBase,
+                             onAnswer: { id, body, result in voice.answered(response: id, body: body, result: result) }) { message in
             log.warn(message)
             box.client?.state.with { $0.off = true } // the key's data lives in another region: stop sending
         }
@@ -133,6 +139,7 @@ public final class RetainwiseClient: @unchecked Sendable {
         log.log("configured", host)
         queue.enqueue(.setup(APIClient(configuration: sessionConfiguration, timeout: options.timeout), host: host, key: key))
         queue.enqueue(.flush(force: true)) // answers kept from an earlier launch
+        voice.setup(APIClient(configuration: sessionConfiguration, timeout: VoiceUploads.timeout), host: host, key: key)
         for call in replay { call() }
         // After the rest of this turn's calls (identify, track) are queued, like the widget's setTimeout(check, 0).
         DispatchQueue.main.async { [weak self] in self?.check() }
@@ -284,6 +291,7 @@ public final class RetainwiseClient: @unchecked Sendable {
     public func flush() {
         guard state.get().configured else { return }
         queue.enqueue(.flush(force: true))
+        voice.start()
     }
 
     /// Waits until every request queued so far has been sent (or failed). For tests and app shutdown hooks.
@@ -294,7 +302,17 @@ public final class RetainwiseClient: @unchecked Sendable {
     /// How many answers are kept for a retry.
     public func unsentAnswerCount() async -> Int { await queue.pendingCount() }
 
+    /// How many voice notes are still on the phone, waiting to be sent.
+    public var unsentVoiceNoteCount: Int { voice.count }
+
     // MARK: internals
+
+    /// Takes over a recording: it is sent once its answer is saved, or deleted when nothing can be sent.
+    func keep(_ clip: VoiceClip, response: String, question: String) {
+        let s = state.get()
+        guard s.configured, !s.off else { try? FileManager.default.removeItem(at: clip.file); return }
+        voice.add(clip, response: response, question: question, host: s.host, key: s.key)
+    }
 
     /// Before configure: queue the call (replayed in order). After a wrong-region answer: drop it.
     private func run(_ f: @escaping @Sendable () -> Void) {

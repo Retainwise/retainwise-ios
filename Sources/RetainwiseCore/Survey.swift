@@ -219,6 +219,20 @@ public struct Question: Decodable, Equatable, Sendable {
     }
 }
 
+/// The company's privacy notice, shown under the survey: an optional line and an https link (`appearance.privacy`).
+public struct PrivacyNotice: Equatable, Sendable {
+    public let url: String
+    /// At most 160 characters; may be empty.
+    public let text: String
+
+    public init?(url: String?, text: String? = nil) {
+        guard let u = url, u.count <= 500,
+              u.range(of: #"^https://[^\s"'<>\\]+$"#, options: [.regularExpression, .caseInsensitive]) != nil else { return nil }
+        self.url = u
+        self.text = String((text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).prefix(160))
+    }
+}
+
 /// The survey's look (`appearance` in the payload).
 public struct Look: Decodable, Equatable, Sendable {
     /// bottom-right | bottom-left | modal | slide | banner. On mobile, modal is a centred card and the rest a bottom sheet.
@@ -236,15 +250,20 @@ public struct Look: Decodable, Equatable, Sendable {
     public let logo: String?
     /// The "Powered by retainwise" link on free plans.
     public let badge: String?
+    /// The privacy notice link, when the company has one (Settings › Privacy).
+    public let privacy: PrivacyNotice?
 
     public var isModal: Bool { position == "modal" }
 
-    enum CodingKeys: String, CodingKey { case position, color, radius, theme, powered_by, font, logo, badge }
+    enum CodingKeys: String, CodingKey { case position, color, radius, theme, powered_by, font, logo, badge, privacy }
+    private enum PrivacyKeys: String, CodingKey { case url, text }
 
     public init(position: String = "bottom-right", color: String = "#2846EB", radius: Int = 10, theme: String = "light",
-                poweredBy: Bool = true, font: String? = nil, logo: String? = nil, badge: String? = nil) {
+                poweredBy: Bool = true, font: String? = nil, logo: String? = nil, badge: String? = nil,
+                privacy: PrivacyNotice? = nil) {
         self.position = position; self.color = color; self.radius = radius; self.theme = theme
         self.poweredBy = poweredBy; self.font = font; self.logo = logo; self.badge = badge
+        self.privacy = privacy
     }
 
     public init(from decoder: Decoder) throws {
@@ -268,6 +287,8 @@ public struct Look: Decodable, Equatable, Sendable {
         logo = Look.isAsset(l) ? l : nil
         let b = try? c.decode(String.self, forKey: .badge)
         badge = (b?.hasPrefix("https://") ?? false) ? b : nil
+        let p = try? c.nestedContainer(keyedBy: PrivacyKeys.self, forKey: .privacy)
+        privacy = PrivacyNotice(url: try? p?.decode(String.self, forKey: .url), text: try? p?.decode(String.self, forKey: .text))
     }
 
     /// The badge shows on free plans (a link), or when the survey asks for it.

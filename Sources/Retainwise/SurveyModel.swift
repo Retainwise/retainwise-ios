@@ -40,9 +40,12 @@ final class SurveyModel: ObservableObject {
         return URL(string: u)
     }
 
-    func answer(_ value: RetainwiseValue?) {
-        guard !session.isClosed else { return }
-        apply(session.answer(index, value), initial: false)
+    func answer(_ value: RetainwiseValue?, voice: VoiceClip? = nil) {
+        guard !session.isClosed else {
+            if let v = voice { try? FileManager.default.removeItem(at: v.file) }
+            return
+        }
+        apply(session.answer(index, value, voice: voice), initial: false)
     }
 
     func close() { session.close(finished: false) }

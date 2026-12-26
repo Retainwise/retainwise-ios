@@ -9,6 +9,8 @@ import Testing
 ///
 /// RETAINWISE_API defaults to http://127.0.0.1:8341. RETAINWISE_KEY defaults to the staging key from
 /// `php bin/keys.php show` (read from the repository root), RETAINWISE_SURVEY to `nps`.
+/// The voice note test needs RETAINWISE_VOICE_FILE (an .m4a, sent as it is) and RETAINWISE_MOBILE_SURVEY (the key of a
+/// survey for mobile apps: a score, then an open question that takes voice notes).
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["RETAINWISE_LIVE"] == "1"), .serialized)
 struct LiveTests {
     let env = ProcessInfo.processInfo.environment
@@ -101,6 +103,34 @@ struct LiveTests {
         } else {
             Issue.record("responses: \(again)")
         }
+    }
+
+    /// The whole way: the survey as an app gets it, the answer saved, then the recording taken by the server.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["RETAINWISE_VOICE_FILE"] != nil))
+    func aVoiceNoteReachesTheServer() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("rw-live-\(UUID().uuidString).m4a")
+        try FileManager.default.copyItem(atPath: env["RETAINWISE_VOICE_FILE"]!, toPath: file.path)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("rw-live-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let c = RetainwiseClient(storage: MemoryStorage(), voiceDirectory: folder)
+        let lines = Locked<[String]>([])
+        c.log.sink = { l in lines.with { $0.append(l) } }
+        let p = FakePresenter()
+        c.presenter = p
+        c.configure(key: try key(), apiHost: host, options: RetainwiseOptions(debug: true, autoShow: false))
+        c.identify(userId: "ios_live_voice_" + String(Int(Date().timeIntervalSince1970)), traits: ["name": "Dana Reyes"])
+        c.screen("Settings")
+        c.show(survey: env["RETAINWISE_MOBILE_SURVEY"] ?? "", force: true)
+        #expect(await eventually(5) { p.shown.count == 1 })
+        let s = try #require(p.shown.first)
+        s.answer(0, 4)
+        #expect(s.takesVoice(1))
+        s.answer(1, .string(Strings.voiceAnswer(typed: "Too slow", seconds: 6)), voice: VoiceClip(file: file, peaks: [10, 60, 100, 40]))
+        s.answer(2, "That is all")
+        #expect(await eventually(10) { c.unsentVoiceNoteCount == 0 })
+        #expect(lines.get().contains { $0.contains("voice note: sent") }, "\(lines.get().suffix(5))")
+        #expect((try? FileManager.default.contentsOfDirectory(atPath: folder.path))?.isEmpty == true)
+        print("[live] voice note sent for response", s.responseId)
     }
 
     /// A valid answer for each question type.
